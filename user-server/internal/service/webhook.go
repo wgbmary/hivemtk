@@ -69,11 +69,16 @@ type WebhookService struct {
 	platformMappings repository.PlatformChannelAccountRepository
 
 	// 025 平台批账号仓储：每个平台一张表（见 model/im_platforms.go）。
-	wecomCSRepo  *repository.WeComCSAccountRepository
-	onebotRepo   oneBotAccountRepo
-	slackRepo    *repository.SlackAccountRepository
-	wecombotRepo *repository.WeCombBotAccountRepository
-	customRepo   *repository.CustomAccountRepository
+	wecomCSRepo    *repository.WeComCSAccountRepository
+	onebotRepo     oneBotAccountRepo
+	slackRepo      *repository.SlackAccountRepository
+	wecombotRepo   *repository.WeCombBotAccountRepository
+	customRepo     *repository.CustomAccountRepository
+	wechatShopRepo weChatShopAccountReader
+
+	// 小店自研客服 API 客户端按账号缓存；基址仅测试可覆盖。
+	wechatShopAPIBase string
+	wechatShopClients *weChatShopClientCache
 
 	// wecomcs 客服增量拉取器（token 缓存 + 游标续拉），惰性构造。
 	wecomcs *wecomCSService
@@ -218,6 +223,7 @@ func NewWebhookService() *WebhookService {
 		slackRepo:               repository.NewSlackAccountRepository(),
 		wecombotRepo:            repository.NewWeCombBotAccountRepository(),
 		customRepo:              repository.NewCustomAccountRepository(),
+		wechatShopRepo:          repository.NewWeChatShopAccountRepository(),
 		messageHubRepo:          messageHubRepo,
 		inboxConvRepo:           inboxConvRepo,
 		delayedRepo:             repository.NewDelayedOutboundRepositoryDefault(),
@@ -563,6 +569,8 @@ func webhookInboundCapable(channel WebhookChannel) bool {
 		ChannelFeishu, ChannelDouyin, ChannelTiktok,
 		ChannelWeComCS, ChannelOneBot, ChannelSlack, ChannelWeCombBot, ChannelCustom:
 		return true
+	case ChannelWeChatShop:
+		return true
 	default:
 		return false
 	}
@@ -606,18 +614,19 @@ func webhookInboundRejectReason(channel WebhookChannel) string {
 //
 // 这张表同时是租户反查的**权威源**：主键全库唯一，按它自证不存在歧义。
 var webhookAccountTableByChannel = map[WebhookChannel]string{
-	ChannelWeCom:     "wecom_accounts",
-	ChannelWechat:    "wechat_accounts",
-	ChannelFeishu:    "feishu_accounts",
-	ChannelTelegram:  "telegram_accounts",
-	ChannelWhatsapp:  "whatsapp_cloud_accounts",
-	ChannelDingTalk:  "dingtalk_app_accounts",
-	ChannelQQ:        "qq_accounts",
-	ChannelWeComCS:   "wecom_cs_accounts",
-	ChannelOneBot:    "onebot_accounts",
-	ChannelSlack:     "slack_accounts",
-	ChannelWeCombBot: "wecombot_accounts",
-	ChannelCustom:    "custom_accounts",
+	ChannelWeCom:      "wecom_accounts",
+	ChannelWechat:     "wechat_accounts",
+	ChannelFeishu:     "feishu_accounts",
+	ChannelTelegram:   "telegram_accounts",
+	ChannelWhatsapp:   "whatsapp_cloud_accounts",
+	ChannelDingTalk:   "dingtalk_app_accounts",
+	ChannelQQ:         "qq_accounts",
+	ChannelWeComCS:    "wecom_cs_accounts",
+	ChannelOneBot:     "onebot_accounts",
+	ChannelSlack:      "slack_accounts",
+	ChannelWeCombBot:  "wecombot_accounts",
+	ChannelCustom:     "custom_accounts",
+	ChannelWeChatShop: "wechat_shop_accounts",
 }
 
 // ResolveTenantByChannelAccount 渠道回调的租户解析链（specs/001-saas-multi-tenant T022）。
@@ -678,13 +687,28 @@ func (s *WebhookService) Receive(ctx context.Context, req *ReceiveRequest) (resu
 	if err := s.validateInboundAccountBinding(ctx, req.Channel, req.AccountID, req.Body); err != nil {
 		return &ReceiveResult{Accepted: false, Reason: "account binding: " + err.Error()}, nil
 	}
+	if req.Channel == ChannelWeChatShop {
+		verified, verifyErr := s.verifyWeChatShopAccount(ctx, req.AccountID, req.Body, req.Query)
+		if verifyErr != nil || !verified {
+			reason := "signature mismatch"
+			if verifyErr != nil {
+				reason = verifyErr.Error()
+			}
+			return &ReceiveResult{Accepted: false, VerifyFail: true, Reason: reason}, nil
+		}
+	}
 
 	// 平台验签已移除（新项目自用部署，无历史对接方；账号归属由渠道识别码证明）。
 	// 保留 req.Headers/Query 的读取能力，供 ParsePayload 与渠道适配器取平台字段。
 	//
 	// 若将来对外提供服务，凭据校验应加在这里，而不是散回各渠道实现：
 
-	payload, err := s.ParsePayload(ctx, req.Channel, req.Body)
+	var payload *ParsedPayload
+	if req.Channel == ChannelWeChatShop {
+		payload, err = s.wechatShopPayload(ctx, req.AccountID, req.Body)
+	} else {
+		payload, err = s.ParsePayload(ctx, req.Channel, req.Body)
+	}
 	if err != nil {
 		return &ReceiveResult{Accepted: false, Reason: "parse error: " + err.Error()}, nil
 	}

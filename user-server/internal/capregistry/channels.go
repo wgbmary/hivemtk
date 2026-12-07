@@ -109,6 +109,9 @@ func init() {
 	// 官方 API/webhook 渠道
 	Register(Entry{Platform: "wechat", Cap: CapWebhook, Via: "webhook", Note: "公众号回调验签（/api/webhook/wechat/:account_id）"})
 	Register(Entry{Platform: "wechat", Cap: CapDMSend, Via: "api", Note: "客服消息；触达侧渠道码 weixin 同源"})
+	Register(Entry{Platform: "wechatshop", Cap: CapWebhook, Via: "webhook", Note: "小店自研客服安全模式回调；只接客户消息，不接评论"})
+	Register(Entry{Platform: "wechatshop", Cap: CapDMSend, Via: "api", Note: "sendmsg 人工文本回复；48 小时窗口与本轮 5 条额度"})
+	Register(Entry{Platform: "wechatshop", Cap: CapLeadMine, Via: "unified-miner", Note: "复用统一线索发掘；AI 回复默认关闭"})
 
 	// 官方 API/webhook 渠道
 	Register(Entry{Platform: "wecom", Cap: CapWebhook, Via: "webhook", Note: "XML 信封验签（msg_signature 恒时比较 + 时间窗）"})

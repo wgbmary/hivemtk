@@ -41,10 +41,34 @@ func TestEveryChannelConstantHasManifest(t *testing.T) {
 		model.ChannelPersonalWX, model.ChannelPDD, model.ChannelEmail, model.ChannelFeishu,
 		model.ChannelDingTalk, model.ChannelQQ,
 		model.ChannelWeComCS, model.ChannelOneBot, model.ChannelSlack, model.ChannelWeCombBot,
+		model.ChannelWeChatShop,
 	} {
 		if !Known(channel) {
 			t.Errorf("渠道 %s 缺少 manifest（internal/channelcaps/manifests.go）", channel)
 		}
+	}
+}
+
+// 小店只声明已经实现的客户消息与人工文本回复，不把评论或富媒体出站混入能力表。
+func TestWeChatShopManifestMatchesImplementedScope(t *testing.T) {
+	m, ok := Get(model.ChannelWeChatShop)
+	if !ok {
+		t.Fatal("小店缺少能力 manifest")
+	}
+	wantInbound := []string{model.MsgTypeText, model.MsgTypeImage, model.MsgTypeAudio, model.MsgTypeVideo, model.MsgTypeFile, model.MsgTypeCard}
+	if len(m.Inbound) != len(wantInbound) {
+		t.Errorf("小店入站能力=%v，期望 %v", m.Inbound, wantInbound)
+	}
+	for _, msgType := range wantInbound {
+		if !SupportsInbound(model.ChannelWeChatShop, msgType) {
+			t.Errorf("小店缺少已实现的入站类型 %s，实际=%v", msgType, m.Inbound)
+		}
+	}
+	if len(m.Outbound) != 1 || m.Outbound[0] != model.MsgTypeText {
+		t.Errorf("小店出站只能声明人工文本，实际=%v", m.Outbound)
+	}
+	if m.Via != "webhook" || !strings.Contains(m.Note, "48 小时") || !strings.Contains(m.Note, "5 条") {
+		t.Errorf("小店接入方式或 48 小时/5 条限制缺失：%+v", m)
 	}
 }
 

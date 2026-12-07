@@ -25,11 +25,12 @@ const (
 	ChannelDingTalk = "dingtalk"
 	ChannelQQ       = "qq"
 	// 2026-11 specs/025：新平台接入（企微客服 / OneBot v11 / Slack / 企微智能机器人）。
-	ChannelWeComCS   = "wecomcs"
-	ChannelOneBot    = "onebot"
-	ChannelSlack     = "slack"
-	ChannelWeCombBot = "wecombot"
-	ChannelCustom    = "custom"
+	ChannelWeComCS    = "wecomcs"
+	ChannelOneBot     = "onebot"
+	ChannelSlack      = "slack"
+	ChannelWeCombBot  = "wecombot"
+	ChannelCustom     = "custom"
+	ChannelWeChatShop = "wechatshop"
 	// 2026-11-18 电商店铺网页桥五渠道（§3.9 D 包骨架，模拟信号验收；canonical 与
 	// docs/未完成任务清单.md §3.9 CH-15/18/19/28/35 一致）。选择器未经真机校准，
 	// 一律 Experimental：适配器 fail-closed（无校准选择器=拒启/拒发），真机校准后

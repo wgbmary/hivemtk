@@ -57,4 +57,8 @@ var webhookInboundAdapters = map[WebhookChannel]webhookInboundAdapter{
 		hub, err := s.dispatchWeComCS(ctx, accountID, p, raw)
 		return hub, nil, err
 	},
+	ChannelWeChatShop: func(s *WebhookService, ctx context.Context, _ WebhookChannel, accountID string, _ *ParsedPayload, raw []byte, _ map[string]string) (*model.MessageHub, *tgDispatchExtra, error) {
+		hub, err := s.dispatchWeChatShop(ctx, accountID, raw)
+		return hub, nil, err
+	},
 }

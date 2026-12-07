@@ -85,6 +85,8 @@ func (c *WebhookController) RegisterRoutes(r *gin.Engine) {
 		wh.GET("/health", c.Health)
 		wh.GET("/wecom/:account_id", c.WeComVerify)
 		wh.GET("/wecomcs/:account_id", c.WeComCSVerify)
+		wh.GET("/wechatshop/:account_id", c.WeChatShopVerify)
+		wh.POST("/wechatshop/:account_id", c.WeChatShopReceive)
 		wh.GET("/feishu/:account_id", c.FeishuVerify)
 		wh.GET("/whatsapp/:account_id", c.WhatsAppVerify)
 		wh.GET("/dingtalk/:account_id", c.DingTalkVerify)
@@ -178,6 +180,11 @@ func (c *WebhookController) bindCallbackTenant(ctx *gin.Context, reqCtx context.
 func (c *WebhookController) Receive(ctx *gin.Context) {
 	channel := service.WebhookChannel(strings.ToLower(ctx.Param("channel")))
 	accountID := ctx.Param("account_id")
+	if channel == service.ChannelWeChatShop {
+		// 静态路由正常直达专用方法；此处兜底保证通用入口也不会包 JSON 响应信封。
+		c.WeChatShopReceive(ctx)
+		return
+	}
 
 	body, err := service.ReadAll(ctx.Request.Body)
 	if err != nil {

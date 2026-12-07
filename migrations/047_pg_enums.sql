@@ -77,7 +77,7 @@ BEGIN
       'web', 'web_embed', 'system',
       'bilibili', 'jd', 'pdd', 'personal_wx', 'weibo',
       'wecomcs', 'onebot', 'slack', 'wecombot',
-      'taobao', 'douyin_shop', 'kuaishou_shop', 'shopee', 'walmart_us'
+      'taobao', 'douyin_shop', 'kuaishou_shop', 'shopee', 'walmart_us', 'wechatshop'
     );
     RAISE NOTICE 'Created enum platform_type_enum (23 values)';
   END IF;

@@ -108,6 +108,20 @@ func init() {
 		AttachmentEvidence: "公众号客服消息 media_id ≤10MB；一条消息一个媒体",
 	})
 	Register(Manifest{
+		Channel:            model.ChannelWeChatShop,
+		Label:              "微信小店自研客服",
+		Via:                "webhook",
+		Inbound:            []string{model.MsgTypeText, model.MsgTypeImage, model.MsgTypeAudio, model.MsgTypeVideo, model.MsgTypeFile, model.MsgTypeCard},
+		Outbound:           []string{model.MsgTypeText},
+		Events:             []string{model.EventTypeMessageReceived},
+		Note:               "只接客户客服消息，不接评论；人工文本回复受 48 小时窗口与本轮 5 条额度限制，AI 默认关闭",
+		OutboundFormat:     OutboundFormatPlain,
+		FormatEvidence:     "channelbot/wechatshop SendMsg 使用 msg_type=text 与 text.content",
+		MaxAttachments:     1,
+		MaxAttachmentBytes: 0,
+		AttachmentEvidence: "入站媒体与商品/订单卡片只透传官方 URL，不下载附件；单条消息落单值 media_url，无本地字节上限校验",
+	})
+	Register(Manifest{
 		Channel:  model.ChannelQQ,
 		Label:    "QQ 官方机器人",
 		Via:      "webhook",

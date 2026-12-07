@@ -43,7 +43,7 @@ func TestCanonicalNamesMatchModelConstants(t *testing.T) {
 		model.ChannelDingTalk, model.ChannelQQ, model.ChannelWeComCS, model.ChannelOneBot,
 		model.ChannelSlack, model.ChannelWeCombBot, model.ChannelCustom, model.ChannelTaobao,
 		model.ChannelDouyinShop, model.ChannelKuaishouShop, model.ChannelShopee,
-		model.ChannelWalmartUS,
+		model.ChannelWalmartUS, model.ChannelWeChatShop,
 	}
 	for _, v := range modelValues {
 		if NormalizeChannel(v) != v {

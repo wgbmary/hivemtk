@@ -114,17 +114,18 @@ var (
 	// 字符类少了 `=` 就前两种都取不到，token 少了单位段就第三种只剩 1 秒。
 	reRetryAfter = regexp.MustCompile(`retry_after["': =]{1,3}([0-9][0-9.]*[0-9a-zA-Z.]*)`)
 	// 渠道标识：错误串前缀是本仓自己拼的（"tg send …"、"wa send …"），别名一并认。
-	reChannelWord = regexp.MustCompile(`(^|[^a-z0-9])(telegram|tg|wecom|wechat|weixin|feishu|qq|whatsapp|wa|dingtalk)([^a-z0-9]|$)`)
+	reChannelWord = regexp.MustCompile(`(^|[^a-z0-9])(telegram|tg|wecom|wechatshop|wechat|weixin|feishu|qq|whatsapp|wa|dingtalk)([^a-z0-9]|$)`)
 	channelAlias  = map[string]string{"tg": "telegram", "wa": "whatsapp", "weixin": "wechat"}
 	// 各渠道错误串里业务码所在的位置同样由本仓的拼接格式决定，按渠道各取各的形状，
 	// 不做"看见一串数字就当业务码"的通用匹配（会把 HTTP 码、消息 id 误当码值）。
 	reChannelCode = map[string]*regexp.Regexp{
-		"wecom":    regexp.MustCompile(`errcode=(-?\d+)`),
-		"dingtalk": regexp.MustCompile(`errcode=(-?\d+)`),
-		"wechat":   regexp.MustCompile(`(?:send error:|errcode=) ?(-?\d+)`),
-		"feishu":   regexp.MustCompile(`(?:api code|errcode=) ?(-?\d+)`),
-		"qq":       regexp.MustCompile(`code=(-?\d+)`),
-		"whatsapp": regexp.MustCompile(`"code": ?(-?\d+)`),
+		"wecom":      regexp.MustCompile(`errcode=(-?\d+)`),
+		"dingtalk":   regexp.MustCompile(`errcode=(-?\d+)`),
+		"wechat":     regexp.MustCompile(`(?:send error:|errcode=) ?(-?\d+)`),
+		"wechatshop": regexp.MustCompile(`errcode=(-?\d+)`),
+		"feishu":     regexp.MustCompile(`(?:api code|errcode=) ?(-?\d+)`),
+		"qq":         regexp.MustCompile(`code=(-?\d+)`),
+		"whatsapp":   regexp.MustCompile(`"code": ?(-?\d+)`),
 	}
 )
 
@@ -174,6 +175,20 @@ var channelCodeRules = map[string]map[string]codeRule{
 		"40014": {CategoryAuth, false, 0},
 		"41001": {CategoryAuth, false, 0},
 		"42001": {CategoryAuth, false, 0},
+	},
+	"wechatshop": {
+		"10190008": {CategoryQuotaExhausted, false, 0}, // 48 小时内最多回复 5 条
+		"10190009": {CategoryWindowExpired, false, 0},  // 超过 48 小时回复窗口
+		"10190013": {CategoryWindowExpired, false, 0},  // 会话已结束
+		"10190010": {CategoryBadRequest, false, 0},     // 触发平台风控
+		"10190003": {CategoryBadRequest, false, 0},     // 消息内容不合法
+		"40001":    {CategoryAuth, false, 0},
+		"40013":    {CategoryAuth, false, 0},
+		"40014":    {CategoryAuth, false, 0},
+		"40125":    {CategoryAuth, false, 0},
+		"42001":    {CategoryAuth, false, 0},
+		"-1":       {CategoryNetwork, true, 0},
+		"45011":    {CategoryRateLimited, true, time.Minute},
 	},
 	"feishu": {
 		// request trigger frequency limit；确切等待值在响应头 x-ogw-ratelimit-reset，由客户端带入 RetryAfter

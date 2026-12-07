@@ -163,6 +163,8 @@ var anonymousAllowedRoutes = map[string]string{
 	"GET /api/webhook/wecom/:account_id":                  "渠道/邮件/短信回调：签名或一次性 token 自证身份（订单回调另有 VerifyWebhookKey 复核）",
 	"GET /api/webhook/whatsapp/:account_id":               "渠道/邮件/短信回调：签名或一次性 token 自证身份（订单回调另有 VerifyWebhookKey 复核）",
 	"GET /api/webhook/wecomcs/:account_id":                "企微客服 URL 校验握手：按 account_id 取账号并用该账号回调 token 验 msg_signature，不匹配 401",
+	"GET /api/webhook/wechatshop/:account_id":             "小店 URL 校验握手：账号归属解析 + Token/timestamp/nonce 三字段签名，不匹配 401",
+	"POST /api/webhook/wechatshop/:account_id":            "小店安全回调：账号归属解析 + msg_signature 四字段验签 + AES 解密与 AppID 校验",
 	"GET /ws/onebot/:account_id":                          "OneBot 反向 WS 握手：按 account_id 取账号并校验 access_token（Bearer/query），不匹配不升级",
 	"GET /assets/*filepath":                               "前端静态产物与分享页：只有模板与图片，无商户数据",
 	"HEAD /assets/*filepath":                              "前端静态产物 HEAD 探测面（r.Static 原行为，F-4-3）：middleware.StaticGuard 防篡改扩展名",

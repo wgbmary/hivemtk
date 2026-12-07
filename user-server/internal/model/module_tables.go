@@ -275,7 +275,7 @@ var imIntlOwnedTables = []string{
 	// specs/025 平台批：五个新渠道账号表同属 IM 渠道账号族
 	// （wecomcs 客服号、OneBot 协议端、Slack 工作区、企微智能机器人、通用 custom）。
 	"wecom_cs_accounts", "onebot_accounts", "slack_accounts",
-	"wecombot_accounts", "custom_accounts",
+	"wecombot_accounts", "custom_accounts", "wechat_shop_accounts",
 }
 
 // analytics / experiment 模块独占

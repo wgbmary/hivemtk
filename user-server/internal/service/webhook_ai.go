@@ -94,6 +94,15 @@ func (s *WebhookService) shouldTriggerAI(ctx context.Context, channel WebhookCha
 			return false
 		}
 		return acc.AIAgentEnabled && acc.Status == 1
+	case ChannelWeChatShop:
+		if s.wechatShopRepo == nil {
+			return false
+		}
+		acc, err := s.wechatShopRepo.GetByID(ctx, uint(accID))
+		if err != nil || acc == nil {
+			return false
+		}
+		return acc.AIAgentEnabled && acc.Status == 1
 	default:
 		return true
 	}

@@ -153,10 +153,11 @@ const (
 	ChannelTypeWeb          ChannelType = "web"
 	ChannelTypeWebEmbed     ChannelType = "web_embed"
 	// 2026-11 specs/025 新平台（与 model.Channel* 同名）。
-	ChannelTypeWeComCS   ChannelType = "wecomcs"
-	ChannelTypeOneBot    ChannelType = "onebot"
-	ChannelTypeSlack     ChannelType = "slack"
-	ChannelTypeWeCombBot ChannelType = "wecombot"
+	ChannelTypeWeComCS    ChannelType = "wecomcs"
+	ChannelTypeOneBot     ChannelType = "onebot"
+	ChannelTypeSlack      ChannelType = "slack"
+	ChannelTypeWeCombBot  ChannelType = "wecombot"
+	ChannelTypeWeChatShop ChannelType = "wechatshop"
 )
 
 // CustomerServiceAgent 客服座席 ↔ 智能体挂载
