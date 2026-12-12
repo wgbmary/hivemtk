@@ -130,7 +130,7 @@ func (s *WebhookService) shouldTriggerAIForUnifiedIngress(ctx context.Context, c
 func channelHasAIAgentSwitch(ch WebhookChannel) bool {
 	switch ch {
 	case ChannelWeCom, ChannelFeishu, ChannelTelegram, ChannelWhatsapp, ChannelQQ,
-		ChannelPersonalWX, ChannelDouyin, ChannelXiaohongshu:
+		ChannelPersonalWX, ChannelDouyin, ChannelXiaohongshu, ChannelWeChatShop:
 		return true
 	default:
 		return false
